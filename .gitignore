@@ -1,0 +1,28 @@
+
+# PlatformIO
+.pio
+.pio/
+.pioenvs
+.piolibdeps
+.clang_complete
+.gcc-flags.json
+
+# VS Code
+.vscode/
+
+# Build debris
+build/
+*.bin
+*.elf
+*.o
+*.a
+*.map
+
+# Arduino IDE
+*.ino.cpp
+*.ino.bin
+*.ino.elf
+
+# OS specific
+.DS_Store
+Thumbs.db
