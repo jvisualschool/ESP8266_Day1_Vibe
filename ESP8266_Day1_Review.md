@@ -1,8 +1,8 @@
 # 📚 Vibe Coding - Day 1 Review
 
-![ESP8266 Pinout](./IMG/ESP8266_PINOUT.webp)
-![OLED Page 1](./IMG/screenshot1_slim.webp)
-![OLED Page 2](./IMG/screenshot2_slim.webp)
+![ESP8266 Pinout](./screenshot/ESP8266_PINOUT.webp)
+![OLED Page 1](./screenshot/screenshot1_slim.webp)
+![OLED Page 2](./screenshot/screenshot2_slim.webp)
 
 ## 0. ESP8266 Specification (우리의 작고 소중한 칩 스펙) 💾
 

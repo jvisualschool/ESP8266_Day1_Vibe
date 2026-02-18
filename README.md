@@ -10,11 +10,18 @@
 
 ## 📸 Preview
 
-![ESP8266 Setup](./IMG/screenshot1_slim.webp)
+![ESP8266 Setup](./screenshot/screenshot1_slim.webp)
 _Page 1: Welcome Screen_
 
-![System Info](./IMG/screenshot2_slim.webp)
+![System Info](./screenshot/screenshot2_slim.webp)
 _Page 2: Real-time System Information_
+
+---
+
+## 🌐 Web Simulation
+
+보드가 없어도 웹 브라우저에서 실제 동작을 미리 볼 수 있습니다:
+- [Virtual OLED Preview](./preview.html) - 고해상도 시뮬레이션 지원 (1024x512)
 
 ---
 
