@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Hello - ESP8266 Preview</title>
+    <style>
+        :root {
+            --oled-bg: #000;
+            --oled-blue: #00e5ff;
+            --oled-yellow: #ffeb3b;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            padding: 40px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, var(--oled-yellow), var(--oled-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        /* OLED Display Simulation */
+        .oled-module {
+            position: relative;
+            width: 384px;
+            /* 128 * 3 */
+            height: 192px;
+            /* 64 * 3 */
+            background: #222;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8), 0 5px 15px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+        }
+
+        #oled-canvas {
+            width: 100%;
+            height: 100%;
+            background: var(--oled-bg);
+            border-radius: 4px;
+            image-rendering: pixelated;
+        }
+
+        .status-badge {
+            margin-top: 2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--oled-blue);
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--oled-blue);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(0, 229, 255, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(0, 229, 255, 0);
+            }
+        }
+
+        .info-panel {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #888;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        kbd {
+            background: #333;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #eee;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Vibe Hello: ESP8266 Simulation</h1>
+
+        <div class="oled-module">
+            <canvas id="oled-canvas" width="128" height="64"></canvas>
+        </div>
+
+        <div class="status-badge">
+            <div class="pulse"></div>
+            <span id="page-indicator">Current: Page 1 (Welcome)</span>
+        </div>
+
+        <div class="info-panel">
+            이 프리뷰는 실제 <code>main.cpp</code> 코드의 로직을 시뮬레이션합니다.<br>
+            <strong>Page 1 (3초)</strong> → <strong>Page 2 (6초)</strong> 간격으로 자동 전환됩니다.
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('oled-canvas');
+        const ctx = canvas.getContext('2d');
+        const indicator = document.getElementById('page-indicator');
+
+        // 내부 드로잉 해상도 향상 (128x64 -> 1024x512)
+        const SCALE = 8;
+        const WIDTH = 128 * SCALE;
+        const HEIGHT = 64 * SCALE;
+        canvas.width = WIDTH;
+        canvas.height = HEIGHT;
+
+        let currentPage = 0;
+        let uptime = 0;
+        let lastPageChange = Date.now();
+
+        function clear() {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        }
+
+        function drawPage1() {
+            // 상단 노란색 영역 (약 16px 높이 * SCALE)
+            ctx.fillStyle = "#FFD700"; // 더 선명한 골드/옐로우
+            ctx.font = `bold ${8 * SCALE}px 'Inter', system-ui, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.fillText("ESP8266 DAY 1", WIDTH / 2, 11 * SCALE);
+
+            // 하단 파란색 영역
+            ctx.fillStyle = "#00F2FF"; // 더 선명한 싸이언
+            ctx.font = `900 ${18 * SCALE}px 'Inter', system-ui, sans-serif`;
+            ctx.textAlign = "left";
+            ctx.fillText("Hello Vibe", 4 * SCALE, 35 * SCALE);
+
+            ctx.font = `500 ${7.5 * SCALE}px 'Inter', system-ui, sans-serif`;
+            ctx.fillText(getCurrentDate() + " Seoul, KR", 6 * SCALE, 50 * SCALE);
+
+            ctx.textAlign = "right";
+            ctx.fillText("Jinho Jung", WIDTH - 6 * SCALE, 60 * SCALE);
+        }
+
+        function drawPage2() {
+            // 상단 노란색 영역
+            ctx.fillStyle = "#FFD700";
+            ctx.font = `bold ${8 * SCALE}px 'Inter', system-ui, sans-serif`;
+            ctx.textAlign = "left";
+            ctx.fillText("SYSTEM INFORMATION", 4 * SCALE, 11 * SCALE);
+
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+            ctx.lineWidth = 1 * SCALE;
+            ctx.beginPath();
+            ctx.moveTo(0, 15 * SCALE);
+            ctx.lineTo(WIDTH, 15 * SCALE);
+            ctx.stroke();
+
+            // 하단 데이터 영역
+            ctx.fillStyle = "#00F2FF";
+            const fontSize = 8.5 * SCALE;
+            ctx.font = `${fontSize}px 'JetBrains Mono', 'Courier New', monospace`;
+
+            const startY = 28 * SCALE;
+            const lineGap = 11 * SCALE;
+
+            ctx.fillText(`CPU: 80 MHz`, 6 * SCALE, startY);
+            ctx.fillText(`RAM: ${Math.floor(38000 + Math.random() * 2000)} Bytes`, 6 * SCALE, startY + lineGap);
+            ctx.fillText(`Chip ID: 483FDA`, 6 * SCALE, startY + lineGap * 2);
+            ctx.fillText(`Uptime: ${Math.floor(uptime)} s`, 6 * SCALE, startY + lineGap * 3);
+        }
+
+        function getCurrentDate() {
+            const now = new Date();
+            return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function update() {
+            const now = Date.now();
+            const duration = (currentPage === 0) ? 3000 : 6000;
+
+            if (now - lastPageChange > duration) {
+                currentPage = currentPage === 0 ? 1 : 0;
+                lastPageChange = now;
+                indicator.innerText = `Current: Page ${currentPage + 1} (${currentPage === 0 ? 'Welcome' : 'System'})`;
+            }
+
+            uptime += 0.1;
+
+            clear();
+            if (currentPage === 0) {
+                drawPage1();
+            } else {
+                drawPage2();
+            }
+
+            requestAnimationFrame(() => setTimeout(update, 100));
+        }
+
+        update();
+    </script>
+</body>
+
+</html>

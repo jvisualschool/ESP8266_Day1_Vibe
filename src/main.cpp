@@ -43,7 +43,7 @@ void drawPage1() {
 
   display.setTextSize(1);
   display.setCursor(4, 42);
-  display.println(F("2026.02.07 Seoul, KR"));
+  display.println(F("2026.02.19 Seoul, KR"));
 
   display.setCursor(34, 54);
   display.println(F("Jinho Jung"));
